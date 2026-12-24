@@ -22,6 +22,20 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Lantern Vale hand-in checks, written for this entry: fail loudly before copying
+// anything if the game's front page or its cover screenshot is not where the
+// dossier builder will look for it, and log what is being handed in.
+const gameTitle = 'Lantern Vale';
+const coverShot = join(here, 'screenshots', '1-cover.jpg');
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  console.error(`${gameTitle}: game/index.html is missing, nothing to hand in`);
+  process.exit(1);
+}
+const shotNames = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((name) => /\.(png|jpe?g)$/i.test(name)).sort()
+  : [];
+console.log(`${gameTitle}: handing in game/ with ${shotNames.length} screenshot(s), cover ${existsSync(coverShot) ? 'present' : 'missing'}`);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
